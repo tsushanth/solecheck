@@ -31,20 +31,27 @@ The extension never talks to StockX/GOAT/eBay directly — everything goes throu
 API keys stay server-side and responses can be cached (comps don't need to be re-fetched more
 than every few hours per style code).
 
+## Data sources
+
+- **StockX + GOAT comps** — via [KicksDB](https://kicks.dev), a third-party API that aggregates
+  StockX/GOAT product and pricing data with real documented endpoints (not us scraping
+  stockx.com/goat.com directly). Free tier: 1,000 requests/month, no card required — get a key
+  at [kicks.dev/api-keys](https://kicks.dev/api-keys). See `server/src/providers/kicksdb.ts`.
+- **eBay sold-listing comps** — official Browse API, OAuth client-credentials flow.
+
 ## Why a server at all (vs. extension-only)
 
-- eBay's Browse API requires an OAuth token — can't ship that in a public extension.
-- StockX/GOAT's product-search endpoints are unofficial and rate-limit by IP; centralizing
-  requests through one server + cache is far less likely to get blocked than thousands of
-  individual extension installs hammering them directly.
+- Both KicksDB and eBay's APIs require secret keys/OAuth — can't ship those in a public
+  extension's bundled JS.
 - Server-side caching means repeat lookups of the same shoe (e.g. a popular release) are free
-  and instant instead of re-querying three providers every time.
+  and instant instead of re-querying three providers every time, which matters a lot on
+  KicksDB's 1,000 req/month free tier.
 
 ## Scope (v1)
 
 - Chrome extension only (MV3), no iOS app yet
 - Style-code extraction: JSON-LD / meta tags / regex first; LLM fallback only when those miss
-- Providers: StockX, GOAT, eBay sold listings
+- Providers: StockX + GOAT (via KicksDB), eBay sold listings — all live, not stubbed
 - No self-healing scraper layer yet — ship with plain extraction, add repair once real
   breakage is observed on real retailer pages (see `docs/scope.md`)
 
@@ -58,7 +65,7 @@ than every few hours per style code).
 
 ```bash
 # server
-cd server && npm install && cp .env.example .env   # fill in EBAY_CLIENT_ID/SECRET
+cd server && npm install && cp .env.example .env   # fill in KICKSDB_API_KEY, EBAY_CLIENT_ID/SECRET
 npm run dev
 
 # extension
@@ -68,9 +75,10 @@ cd extension && npm install && npm run build
 
 ## Status
 
-Early scaffold — provider clients are stubbed with the request shape defined but need real
-StockX/GOAT endpoint details filled in (they're unofficial and drift; check current community
-docs before wiring live calls). Not affiliated with StockX, GOAT, eBay, or Phia.
+Early scaffold, but the price-lookup pipeline is real end-to-end: style-code extraction →
+StockX/GOAT (via KicksDB) + eBay comps → cached → verdict calc → overlay. Needs a KicksDB key
+and eBay API credentials to actually return data (see Setup). Not affiliated with StockX, GOAT,
+eBay, KicksDB, or Phia.
 
 ## License
 

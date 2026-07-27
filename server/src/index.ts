@@ -2,18 +2,19 @@ import "dotenv/config";
 import express from "express";
 import { openCache } from "./lib/cache.js";
 import { computeVerdict } from "./lib/verdict.js";
-import { stockxProvider } from "./providers/stockx.js";
-import { goatProvider } from "./providers/goat.js";
+import { createStockxProvider } from "./providers/stockx.js";
+import { createGoatProvider } from "./providers/goat.js";
 import { createEbayProvider } from "./providers/ebay.js";
 import type { Comp, LookupResponse, Provider } from "./types.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const CACHE_TTL_HOURS = Number(process.env.CACHE_TTL_HOURS ?? 6);
 const DB_PATH = process.env.DB_PATH ?? "./solecheck.db";
+const KICKSDB_API_KEY = process.env.KICKSDB_API_KEY ?? "";
 
 const providers: Provider[] = [
-  stockxProvider,
-  goatProvider,
+  createStockxProvider(KICKSDB_API_KEY),
+  createGoatProvider(KICKSDB_API_KEY),
   createEbayProvider(process.env.EBAY_CLIENT_ID ?? "", process.env.EBAY_CLIENT_SECRET ?? ""),
 ];
 

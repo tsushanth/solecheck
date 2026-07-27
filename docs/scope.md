@@ -9,8 +9,9 @@ scale. Sneakers make the second one — entity matching — nearly free:
 - Sneakers have a manufacturer style code (e.g. `CW2288-111`) that uniquely identifies a
   model+colorway, printed on the box and usually in the product page's title, JSON-LD, or a
   spec table.
-- StockX and GOAT both key their catalogs by style code and expose (unofficial) endpoints that
-  return live bid/ask + recent sales for a given style code.
+- StockX and GOAT both key their catalogs by style code. Rather than scraping either site
+  directly, this project uses [KicksDB](https://kicks.dev), a third-party API that aggregates
+  both with documented endpoints, to get live bid/ask + recent sales for a given style code.
 - eBay's Browse API supports searching sold listings by style code / GTIN.
 
 So instead of building embeddings-based fuzzy matching across marketplaces (Phia's actual hard
